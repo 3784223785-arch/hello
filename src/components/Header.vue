@@ -7,7 +7,8 @@
     <div class="nav">
       <span @click="goHome">首页</span>
       <span @click="goCourse">课程中心</span>
-      <span @click="goResource">学习资源</span>
+      <span @click="goResource">学习社区</span>
+      <span @click="goAiChat">AI助手</span>
     </div>
 
     <el-input
@@ -52,6 +53,10 @@ const goCourse = () => {
 
 const goResource = () => {
   router.push('/resource')
+}
+
+const goAiChat = () => {
+  router.push('/aichat')
 }
 
 const handleUserClick = () => {

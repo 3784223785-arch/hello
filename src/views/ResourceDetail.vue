@@ -13,11 +13,14 @@
 
     <div class="post-box">
       <div class="post-title">{{ post.title }}</div>
-      <div class="post-content">{{ post.content }}</div>
+
+      <div class="post-content">
+        {{ post.content }}
+      </div>
 
       <div class="action-area">
         <div class="action-btn" @click="likePost">
-           {{ isLiked ? '取消点赞' : '点赞' }} {{ post.likes || 0 }}
+          {{ isLiked ? '取消点赞' : '点赞' }} {{ post.likes || 0 }}
         </div>
 
         <div class="action-btn" @click="showCommentInput = true">
@@ -58,6 +61,9 @@ import { ElMessage } from 'element-plus'
 const router = useRouter()
 const route = useRoute()
 
+const userId = localStorage.getItem('userId') || '12345'
+const postId = String(route.params.id)
+
 const post = ref({})
 const comments = ref([])
 const newComment = ref('')
@@ -71,48 +77,49 @@ onMounted(() => {
     post.value = JSON.parse(savedPost)
   }
 
-  const postId = route.params.id
   const savedComments = localStorage.getItem(`comments_${postId}`)
   comments.value = savedComments ? JSON.parse(savedComments) : []
-  const userId = localStorage.getItem('userId') || '12345'
+
   const likedPosts = JSON.parse(localStorage.getItem(`likedPosts_${userId}`)) || []
-isLiked.value = likedPosts.includes(String(route.params.id))
+  isLiked.value = likedPosts.includes(postId)
 })
 
 const goBack = () => {
   router.push('/resource')
 }
 
-const likePost = () => {
-  const userId = localStorage.getItem('userId') || '12345'
-  const postId = route.params.id
-  const likeKey = `likedPosts_${userId}`
-
-  let likedPosts = JSON.parse(localStorage.getItem(likeKey)) || []
-
-  const hasLiked = likedPosts.includes(postId)
-
-  if (hasLiked) {
-    post.value.likes = Math.max(Number(post.value.likes || 0) - 1, 0)
-    likedPosts = likedPosts.filter(id => id !== postId)
-    ElMessage.info('已取消点赞')
-  } else {
-    post.value.likes = Number(post.value.likes || 0) + 1
-    likedPosts.push(postId)
-    ElMessage.success('点赞成功')
-  }
-
-  localStorage.setItem(likeKey, JSON.stringify(likedPosts))
-
+const updatePostStorage = () => {
   const posts = JSON.parse(localStorage.getItem('resourcePosts')) || []
+
   const target = posts.find(item => String(item.id) === String(post.value.id))
 
   if (target) {
     target.likes = post.value.likes
+    target.comments = comments.value.length
     localStorage.setItem('resourcePosts', JSON.stringify(posts))
   }
 
   localStorage.setItem('currentPost', JSON.stringify(post.value))
+}
+
+const likePost = () => {
+  const likeKey = `likedPosts_${userId}`
+  let likedPosts = JSON.parse(localStorage.getItem(likeKey)) || []
+
+  if (isLiked.value) {
+    post.value.likes = Math.max(Number(post.value.likes || 0) - 1, 0)
+    likedPosts = likedPosts.filter(id => id !== postId)
+    isLiked.value = false
+    ElMessage.info('已取消点赞')
+  } else {
+    post.value.likes = Number(post.value.likes || 0) + 1
+    likedPosts.push(postId)
+    isLiked.value = true
+    ElMessage.success('点赞成功')
+  }
+
+  localStorage.setItem(likeKey, JSON.stringify(likedPosts))
+  updatePostStorage()
 }
 
 const submitComment = () => {
@@ -121,11 +128,9 @@ const submitComment = () => {
     return
   }
 
-  const postId = route.params.id
-
   comments.value.push({
     id: Date.now(),
-    user: localStorage.getItem('userId') || '12345',
+    user: userId,
     content: newComment.value
   })
 
@@ -133,6 +138,18 @@ const submitComment = () => {
     `comments_${postId}`,
     JSON.stringify(comments.value)
   )
+
+  const commentedKey = `commentedPosts_${userId}`
+  const commentedPosts = JSON.parse(localStorage.getItem(commentedKey)) || []
+
+  if (!commentedPosts.includes(postId)) {
+    commentedPosts.push(postId)
+  }
+
+  localStorage.setItem(commentedKey, JSON.stringify(commentedPosts))
+
+  post.value.comments = comments.value.length
+  updatePostStorage()
 
   newComment.value = ''
   showCommentInput.value = false

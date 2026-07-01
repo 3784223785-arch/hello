@@ -3,79 +3,58 @@
     <Header />
 
     <div class="resource-page">
-      <div class="resource-container">
-        <div class="logo-box">
-          <span class="logo-text">SmartEdu 学习资源</span>
-        </div>
+      <div class="banner-box">
+        <el-carousel height="260px">
+          <el-carousel-item v-for="item in banners" :key="item.id">
+            <div class="banner-item">
+              <h2>{{ item.title }}</h2>
+              <p>{{ item.desc }}</p>
+            </div>
+          </el-carousel-item>
+        </el-carousel>
+      </div>
 
-        <div class="banner-box">
-          <el-carousel height="260px">
-            <el-carousel-item v-for="item in banners" :key="item.id">
-              <div class="banner-item">
-                <h2>{{ item.title }}</h2>
-                <p>{{ item.desc }}</p>
-              </div>
-            </el-carousel-item>
-          </el-carousel>
-        </div>
-
-        <div class="post-list">
-          <div
-            v-for="post in posts"
-            :key="post.id"
-            class="post-card"
-            @click="openPost(post)"
-          >
-            <div class="post-title">{{ post.title }}</div>
-            <div class="post-content">{{ post.content }}</div>
-          </div>
-        </div>
-
-        <div class="bottom-bar">
-          <div class="bottom-item" @click="showDrafts">
-            <div class="circle"></div>
-            <span>草稿箱</span>
-          </div>
-
-          <div class="bottom-item" @click="showRecycle">
-            <div class="circle"></div>
-            <span>回收站</span>
-          </div>
-
-          <div class="bottom-item" @click="publishPost">
-            <div class="circle"></div>
-            <span>发表</span>
-          </div>
-
-          <div class="bottom-item" @click="likeCurrent">
-            <div class="circle"></div>
-            <span>点赞</span>
-          </div>
-
-          <div class="bottom-item" @click="commentPost">
-            <div class="circle"></div>
-            <span>评论</span>
-          </div>
+      <div class="post-list">
+        <div
+          v-for="post in posts"
+          :key="post.id"
+          class="post-card"
+          @click="openPost(post)"
+        >
+          <div class="post-title">{{ post.title }}</div>
+          <div class="post-content">{{ post.content }}</div>
         </div>
       </div>
 
-      <el-dialog v-model="dialogVisible" title="帖子详情" width="600px">
-        <div v-if="currentPost" class="dialog-content">
-          <h2>{{ currentPost.title }}</h2>
-          <p class="dialog-author">作者：{{ currentPost.author }}</p>
-          <p>{{ currentPost.content }}</p>
-          <p class="dialog-info">
-            👍 {{ currentPost.likes }}　💬 {{ currentPost.comments }}
-          </p>
+      <div class="bottom-bar">
+        <div class="bottom-item" @click="openDraftBox">
+          <div class="circle"></div>
+          <span>草稿箱</span>
         </div>
-      </el-dialog>
+
+        <div class="bottom-item" @click="openRecycleBox">
+          <div class="circle"></div>
+          <span>回收站</span>
+        </div>
+
+        <div class="bottom-item" @click="publishPost">
+          <div class="circle"></div>
+          <span>发表</span>
+        </div>
+
+        <div class="bottom-item" @click="openLikedPosts">
+          <div class="circle"></div>
+          <span>点赞</span>
+        </div>
+
+        <div class="bottom-item" @click="openCommentedPosts">
+          <div class="circle"></div>
+          <span>评论</span>
+        </div>
+      </div>
 
       <el-dialog v-model="publishVisible" title="发表学习资源" width="600px">
-        <el-input
-          v-model="newPost.title"
-          placeholder="请输入标题"
-          class="publish-input"
-        />
+        <el-input v-model="newPost.title" placeholder="请输入标题" class="publish-input" />
 
         <el-input
           v-model="newPost.content"
@@ -90,14 +69,110 @@
           <el-button type="primary" @click="submitPost">发表</el-button>
         </template>
       </el-dialog>
+
+      <el-dialog v-model="draftVisible" title="草稿箱" width="700px">
+        <div v-if="drafts.length === 0" class="empty-text">暂无草稿</div>
+
+        <div
+          v-for="item in drafts"
+          :key="item.id"
+          class="list-card"
+          @click="editDraft(item)"
+        >
+          <div class="list-title">{{ item.title }}</div>
+          <div class="list-content">{{ item.content }}</div>
+        </div>
+      </el-dialog>
+
+      <el-dialog v-model="editDraftVisible" title="编辑草稿" width="600px">
+        <el-input v-model="currentDraft.title" placeholder="请输入标题" class="publish-input" />
+
+        <el-input
+          v-model="currentDraft.content"
+          type="textarea"
+          :rows="6"
+          placeholder="请输入内容"
+          class="publish-input"
+        />
+
+        <template #footer>
+          <el-button @click="saveCurrentDraft">保存</el-button>
+          <el-button type="primary" @click="publishDraft">发表</el-button>
+          <el-button type="danger" @click="moveDraftToRecycle">删除</el-button>
+        </template>
+      </el-dialog>
+
+      <el-dialog v-model="recycleVisible" title="回收站" width="700px">
+        <div v-if="recycles.length === 0" class="empty-text">回收站为空</div>
+
+        <div v-for="item in recycles" :key="item.id" class="list-card">
+          <div class="list-title">{{ item.title }}</div>
+          <div class="list-actions">
+            <el-button type="primary" @click="restoreDraft(item)">恢复</el-button>
+            <el-button type="danger" @click="deleteForever(item)">永久删除</el-button>
+          </div>
+        </div>
+      </el-dialog>
+
+      <el-dialog v-model="likedVisible" title="点赞过的帖子" width="700px">
+        <div v-if="likedPostList.length === 0" class="empty-text">暂无点赞过的帖子</div>
+
+        <div
+          v-for="item in likedPostList"
+          :key="item.id"
+          class="list-card"
+          @click="openPost(item)"
+        >
+          <div class="list-title">{{ item.title }}</div>
+          <div class="list-content">{{ item.content }}</div>
+        </div>
+      </el-dialog>
+
+      <el-dialog v-model="commentedVisible" title="评论过的帖子" width="700px">
+        <div v-if="commentedPostList.length === 0" class="empty-text">暂无评论过的帖子</div>
+
+        <div
+          v-for="item in commentedPostList"
+          :key="item.id"
+          class="list-card"
+          @click="openPost(item)"
+        >
+          <div class="list-title">{{ item.title }}</div>
+          <div class="list-content">{{ item.content }}</div>
+        </div>
+      </el-dialog>
     </div>
   </div>
 </template>
 
 <script setup>
 import { ref, onMounted } from 'vue'
+import { useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import Header from '../components/Header.vue'
+
+const router = useRouter()
+const userId = localStorage.getItem('userId') || '12345'
+
+const posts = ref([])
+const drafts = ref([])
+const recycles = ref([])
+const likedPostList = ref([])
+const commentedPostList = ref([])
+
+const publishVisible = ref(false)
+const draftVisible = ref(false)
+const editDraftVisible = ref(false)
+const recycleVisible = ref(false)
+const likedVisible = ref(false)
+const commentedVisible = ref(false)
+
+const currentDraft = ref({})
+
+const newPost = ref({
+  title: '',
+  content: ''
+})
 
 const banners = ref([
   {
@@ -160,36 +235,37 @@ const defaultPosts = [
   }
 ]
 
-const posts = ref([])
-const dialogVisible = ref(false)
-const publishVisible = ref(false)
-const currentPost = ref(null)
-
-const newPost = ref({
-  title: '',
-  content: ''
-})
-
 onMounted(() => {
   const savedPosts = localStorage.getItem('resourcePosts')
   posts.value = savedPosts ? JSON.parse(savedPosts) : defaultPosts
   localStorage.setItem('resourcePosts', JSON.stringify(posts.value))
+
+  loadDrafts()
+  loadRecycles()
 })
 
 const savePosts = () => {
   localStorage.setItem('resourcePosts', JSON.stringify(posts.value))
 }
 
-import { useRouter } from 'vue-router'
+const loadDrafts = () => {
+  drafts.value = JSON.parse(localStorage.getItem(`resourceDrafts_${userId}`)) || []
+}
 
-const router = useRouter()
+const saveDrafts = () => {
+  localStorage.setItem(`resourceDrafts_${userId}`, JSON.stringify(drafts.value))
+}
+
+const loadRecycles = () => {
+  recycles.value = JSON.parse(localStorage.getItem(`resourceRecycles_${userId}`)) || []
+}
+
+const saveRecycles = () => {
+  localStorage.setItem(`resourceRecycles_${userId}`, JSON.stringify(recycles.value))
+}
 
 const openPost = (post) => {
-  localStorage.setItem(
-    'currentPost',
-    JSON.stringify(post)
-  )
-
+  localStorage.setItem('currentPost', JSON.stringify(post))
   router.push(`/resource/${post.id}`)
 }
 
@@ -206,7 +282,7 @@ const submitPost = () => {
   posts.value.unshift({
     id: Date.now(),
     title: newPost.value.title,
-    author: localStorage.getItem('userId') || '12345',
+    author: userId,
     content: newPost.value.content,
     likes: 0,
     comments: 0
@@ -214,10 +290,12 @@ const submitPost = () => {
 
   savePosts()
 
-  newPost.value.title = ''
-  newPost.value.content = ''
-  publishVisible.value = false
+  newPost.value = {
+    title: '',
+    content: ''
+  }
 
+  publishVisible.value = false
   ElMessage.success('发表成功')
 }
 
@@ -227,59 +305,127 @@ const saveDraft = () => {
     return
   }
 
-  const drafts = JSON.parse(localStorage.getItem('resourceDrafts')) || []
-
-  drafts.unshift({
+  drafts.value.unshift({
     id: Date.now(),
     title: newPost.value.title || '未命名草稿',
     content: newPost.value.content,
     createTime: new Date().toLocaleString()
   })
 
-  localStorage.setItem('resourceDrafts', JSON.stringify(drafts))
+  saveDrafts()
 
-  newPost.value.title = ''
-  newPost.value.content = ''
+  newPost.value = {
+    title: '',
+    content: ''
+  }
+
   publishVisible.value = false
-
   ElMessage.success('已保存到草稿箱')
 }
 
-const showDrafts = () => {
-  const drafts = JSON.parse(localStorage.getItem('resourceDrafts')) || []
+const openDraftBox = () => {
+  loadDrafts()
+  draftVisible.value = true
+}
 
-  if (drafts.length === 0) {
-    ElMessage.info('暂无草稿')
+const editDraft = (draft) => {
+  currentDraft.value = { ...draft }
+  editDraftVisible.value = true
+}
+
+const saveCurrentDraft = () => {
+  const index = drafts.value.findIndex(item => item.id === currentDraft.value.id)
+
+  if (index !== -1) {
+    drafts.value[index] = { ...currentDraft.value }
+    saveDrafts()
+    ElMessage.success('草稿已保存')
+  }
+
+  editDraftVisible.value = false
+}
+
+const publishDraft = () => {
+  if (!currentDraft.value.title || !currentDraft.value.content) {
+    ElMessage.warning('标题和内容不能为空')
     return
   }
 
-  ElMessage.success(`当前共有 ${drafts.length} 条草稿`)
-}
+  posts.value.unshift({
+    id: Date.now(),
+    title: currentDraft.value.title,
+    author: userId,
+    content: currentDraft.value.content,
+    likes: 0,
+    comments: 0
+  })
 
-const showRecycle = () => {
-  ElMessage.info('回收站功能后续可连接后端实现')
-}
-
-const likeCurrent = () => {
-  if (!currentPost.value) {
-    ElMessage.warning('请先点击一条帖子')
-    return
-  }
-
-  currentPost.value.likes++
   savePosts()
-  ElMessage.success('点赞成功')
+
+  drafts.value = drafts.value.filter(item => item.id !== currentDraft.value.id)
+  saveDrafts()
+
+  editDraftVisible.value = false
+  draftVisible.value = false
+
+  ElMessage.success('草稿已发表')
 }
 
-const commentPost = () => {
-  if (!currentPost.value) {
-    ElMessage.warning('请先点击一条帖子')
-    return
-  }
+const moveDraftToRecycle = () => {
+  drafts.value = drafts.value.filter(item => item.id !== currentDraft.value.id)
+  saveDrafts()
 
-  currentPost.value.comments++
-  savePosts()
-  ElMessage.success('评论成功')
+  recycles.value.unshift({
+    ...currentDraft.value,
+    deleteTime: new Date().toLocaleString()
+  })
+
+  saveRecycles()
+
+  editDraftVisible.value = false
+  ElMessage.success('已移入回收站')
+}
+
+const openRecycleBox = () => {
+  loadRecycles()
+  recycleVisible.value = true
+}
+
+const restoreDraft = (item) => {
+  drafts.value.unshift(item)
+  saveDrafts()
+
+  recycles.value = recycles.value.filter(draft => draft.id !== item.id)
+  saveRecycles()
+
+  ElMessage.success('已恢复到草稿箱')
+}
+
+const deleteForever = (item) => {
+  recycles.value = recycles.value.filter(draft => draft.id !== item.id)
+  saveRecycles()
+
+  ElMessage.success('已永久删除')
+}
+
+const openLikedPosts = () => {
+  const likedIds = JSON.parse(localStorage.getItem(`likedPosts_${userId}`)) || []
+
+  likedPostList.value = posts.value.filter(item =>
+    likedIds.includes(String(item.id)) || likedIds.includes(item.id)
+  )
+
+  likedVisible.value = true
+}
+
+const openCommentedPosts = () => {
+  const commentedIds = JSON.parse(localStorage.getItem(`commentedPosts_${userId}`)) || []
+
+  commentedPostList.value = posts.value.filter(item =>
+    commentedIds.includes(String(item.id)) || commentedIds.includes(item.id)
+  )
+
+  commentedVisible.value = true
 }
 </script>
 
@@ -287,25 +433,12 @@ const commentPost = () => {
 .resource-page {
   min-height: 100vh;
   background: white;
-  padding: 0 0 120px;
+  padding: 20px 24px 120px;
   box-sizing: border-box;
-}
-
-.resource-container {
-  width: 100%;
-  margin: 0 auto;
-  background: white;
-  padding: 30px 20px 0;
-  box-sizing: border-box;
-}
-
-.logo-box {
-  display: none;
 }
 
 .banner-box {
   border: none;
-  border-radius: 0;
   overflow: hidden;
   margin-bottom: 35px;
 }
@@ -335,14 +468,13 @@ const commentPost = () => {
 }
 
 .post-card {
-  min-height: 70px;
+  min-height: 78px;
   border: 2px solid #409eff;
   border-radius: 10px;
   margin-bottom: 18px;
-  padding: 12px 26px;
+  padding: 14px 26px;
   box-sizing: border-box;
   cursor: pointer;
-  overflow: hidden;
   background: white;
 }
 
@@ -354,7 +486,7 @@ const commentPost = () => {
   font-size: 20px;
   color: #409eff;
   font-weight: bold;
-  line-height: 28px;
+  margin-bottom: 8px;
 }
 
 .post-content {
@@ -396,22 +528,45 @@ const commentPost = () => {
   margin-bottom: 6px;
 }
 
-.dialog-content h2 {
-  color: #409eff;
-}
-
-.dialog-author {
-  color: #888;
-  margin-bottom: 20px;
-}
-
-.dialog-info {
-  margin-top: 20px;
-  color: #409eff;
-}
-
 .publish-input {
   margin-bottom: 18px;
 }
 
+.empty-text {
+  color: #999;
+  font-size: 18px;
+  text-align: center;
+  padding: 30px;
+}
+
+.list-card {
+  border: 2px solid #409eff;
+  border-radius: 10px;
+  padding: 14px 18px;
+  margin-bottom: 14px;
+  cursor: pointer;
+}
+
+.list-card:hover {
+  background: #eef8ff;
+}
+
+.list-title {
+  color: #409eff;
+  font-size: 20px;
+  font-weight: bold;
+  margin-bottom: 8px;
+}
+
+.list-content {
+  color: #666;
+  font-size: 15px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.list-actions {
+  margin-top: 12px;
+}
 </style>

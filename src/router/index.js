@@ -9,6 +9,7 @@ import CourseDetail from '../views/CourseDetail.vue'
 import CourseExam from '../views/CourseExam.vue'
 import Resource from '../views/Resource.vue'
 import ResourceDetail from '../views/ResourceDetail.vue'
+import AIChat from '../views/AIChat.vue'
 
 const routes = [
   { path: '/', component: Home },
@@ -21,7 +22,9 @@ const routes = [
   { path: '/course/:id/exam', component: CourseExam },
 
   { path: '/resource', component: Resource },
-  { path: '/resource/:id', component: ResourceDetail }
+  { path: '/resource/:id', component: ResourceDetail },
+
+  { path: '/aichat', component: AIChat }
 ]
 
 const router = createRouter({
