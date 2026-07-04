@@ -1,12 +1,10 @@
 <template>
   <div class="course-page">
-    <!-- 第一行：logo + 返回首页 -->
     <div class="logo-row">
       <div class="logo" @click="goHome">SmartEdu</div>
       <button class="back-home-btn" @click="goHome">返回首页</button>
     </div>
 
-    <!-- 第二行：年级筛选 -->
     <div class="grade-row">
       <button
         v-for="grade in grades"
@@ -19,7 +17,6 @@
       </button>
     </div>
 
-    <!-- 第三行：科目筛选 -->
     <div class="subject-row">
       <button
         v-for="subject in subjects"
@@ -32,13 +29,9 @@
       </button>
     </div>
 
-    <!-- 第四行：排序筛选 -->
     <div class="sort-row">
       <div class="sort-box">
-        <button class="sort-btn" @click="toggleDropdown('publish')">
-          发布
-        </button>
-
+        <button class="sort-btn" @click="toggleDropdown('publish')">发布</button>
         <div v-if="openDropdown === 'publish'" class="dropdown">
           <div @click="setSort('publish', 'desc')">从高到低</div>
           <div @click="setSort('publish', 'asc')">从低到高</div>
@@ -46,10 +39,7 @@
       </div>
 
       <div class="sort-box">
-        <button class="sort-btn" @click="toggleDropdown('views')">
-          浏览
-        </button>
-
+        <button class="sort-btn" @click="toggleDropdown('views')">浏览</button>
         <div v-if="openDropdown === 'views'" class="dropdown">
           <div @click="setSort('views', 'desc')">从多到少</div>
           <div @click="setSort('views', 'asc')">从少到多</div>
@@ -57,10 +47,7 @@
       </div>
 
       <div class="sort-box">
-        <button class="sort-btn" @click="toggleDropdown('favorites')">
-          收藏
-        </button>
-
+        <button class="sort-btn" @click="toggleDropdown('favorites')">收藏</button>
         <div v-if="openDropdown === 'favorites'" class="dropdown">
           <div @click="setSort('favorites', 'desc')">从多到少</div>
           <div @click="setSort('favorites', 'asc')">从少到多</div>
@@ -68,14 +55,8 @@
       </div>
     </div>
 
-    <!-- 课程列表 -->
     <div class="course-list">
-      <div
-        v-for="course in sortedCourses"
-        :key="course.id"
-        class="course-card"
-      >
-        <!-- 点击课程名称进入课程详情页 -->
+      <div v-for="course in sortedCourses" :key="course.id" class="course-card">
         <div class="course-name" @click="goCourseDetail(course)">
           {{ course.name }}
         </div>
@@ -115,107 +96,208 @@ import { ElMessage } from 'element-plus'
 
 const router = useRouter()
 
-const grades = ['高一', '高二', '高三']
+const grades = ['本科', '硕士', '博士']
 
 const subjects = [
-  '数学',
-  '语文',
-  '英语',
-  '物理',
-  '历史',
-  '化学',
-  '政治',
-  '生物',
-  '地理'
+  '基础医学',
+  '临床医学',
+  '口腔医学',
+  '公共卫生与预防医学',
+  '中医学',
+  '中西医结合',
+  '药学',
+  '中药学',
+  '护理学'
 ]
 
-const selectedGrade = ref('高一')
-const selectedSubject = ref('数学')
+const selectedGrade = ref('本科')
+const selectedSubject = ref('基础医学')
 const openDropdown = ref('')
 
-// 收藏、发布、浏览三个排序条件可以同时存在
-// 真正排序时，固定优先级：收藏量 > 发布时间 > 浏览量
 const sortRules = ref({
   favorites: '',
   publish: '',
   views: ''
 })
 
-const courses = ref([
-  {
-    id: 1,
-    name: '函数专题',
-    teacher: '张老师',
-    grade: '高一',
-    subject: '数学',
-    publishTime: '2024-06-01',
-    views: 120,
-    favorites: 35,
-    description: '本课程主要讲解高中数学函数相关知识。',
-    content: '函数定义、函数图像、单调性、奇偶性、函数综合题。'
-  },
-  {
-    id: 2,
-    name: '集合基础',
-    teacher: '李老师',
-    grade: '高一',
-    subject: '数学',
-    publishTime: '2024-05-20',
-    views: 80,
-    favorites: 50,
-    description: '本课程主要讲解集合的基础知识。',
-    content: '集合的概念、集合之间的关系、交集、并集、补集。'
-  },
-  {
-    id: 3,
-    name: '三角函数',
-    teacher: '王老师',
-    grade: '高一',
-    subject: '数学',
-    publishTime: '2024-06-08',
-    views: 200,
-    favorites: 35,
-    description: '本课程主要讲解三角函数的基本概念和常见题型。',
-    content: '任意角、弧度制、三角函数图像、三角恒等变换。'
-  },
-  {
-    id: 4,
-    name: '文言文阅读',
-    teacher: '赵老师',
-    grade: '高一',
-    subject: '语文',
-    publishTime: '2024-05-15',
-    views: 96,
-    favorites: 28,
-    description: '本课程主要讲解高中文言文阅读方法。',
-    content: '实词、虚词、句式、翻译技巧、文言文阅读训练。'
-  },
-  {
-    id: 5,
-    name: '力学基础',
-    teacher: '刘老师',
-    grade: '高一',
-    subject: '物理',
-    publishTime: '2024-06-10',
-    views: 160,
-    favorites: 42,
-    description: '本课程主要讲解高中物理力学基础内容。',
-    content: '受力分析、牛顿运动定律、摩擦力、弹力、运动学基础。'
-  }
-])
-
+const courses = ref([])
 const collectedCourseIds = ref([])
 const blockedCourseIds = ref([])
 
+const defaultCourses = [
+  {
+    id: 1,
+    name: '人体解剖学',
+    teacher: '张老师',
+    grade: '本科',
+    subject: '基础医学',
+    publishTime: '2026-07-01',
+    views: 200,
+    favorites: 20,
+    description: '本课程主要讲解人体结构与基础医学知识。',
+    content: '骨骼系统、肌肉系统、神经系统、循环系统等基础内容。',
+    imageUrl: '',
+    videoUrl: '',
+    pptUrl: ''
+  },
+  {
+    id: 2,
+    name: '临床诊断学',
+    teacher: '李老师',
+    grade: '本科',
+    subject: '临床医学',
+    publishTime: '2026-07-02',
+    views: 200,
+    favorites: 20,
+    description: '本课程主要讲解临床诊断基本流程。',
+    content: '问诊、体格检查、辅助检查、诊断思维训练。',
+    imageUrl: '',
+    videoUrl: '',
+    pptUrl: ''
+  },
+  {
+    id: 3,
+    name: '口腔解剖生理学',
+    teacher: '王老师',
+    grade: '本科',
+    subject: '口腔医学',
+    publishTime: '2026-07-03',
+    views: 200,
+    favorites: 20,
+    description: '本课程主要讲解口腔医学基础知识。',
+    content: '牙体组织、口腔结构、咬合关系、口腔生理功能。',
+    imageUrl: '',
+    videoUrl: '',
+    pptUrl: ''
+  },
+  {
+    id: 4,
+    name: '流行病学',
+    teacher: '赵老师',
+    grade: '本科',
+    subject: '公共卫生与预防医学',
+    publishTime: '2026-07-04',
+    views: 200,
+    favorites: 20,
+    description: '本课程主要讲解疾病在人群中的分布规律和预防方法。',
+    content: '疾病监测、流行病调查、公共卫生干预。',
+    imageUrl: '',
+    videoUrl: '',
+    pptUrl: ''
+  },
+  {
+    id: 5,
+    name: '中医基础理论',
+    teacher: '刘老师',
+    grade: '本科',
+    subject: '中医学',
+    publishTime: '2026-07-05',
+    views: 200,
+    favorites: 20,
+    description: '本课程主要讲解中医学的基本理论体系。',
+    content: '阴阳五行、脏腑经络、病因病机。',
+    imageUrl: '',
+    videoUrl: '',
+    pptUrl: ''
+  },
+  {
+    id: 6,
+    name: '中西医结合导论',
+    teacher: '陈老师',
+    grade: '硕士',
+    subject: '中西医结合',
+    publishTime: '2026-07-06',
+    views: 200,
+    favorites: 20,
+    description: '本课程主要讲解中医与现代医学结合的基本思路。',
+    content: '中西医诊疗思维、综合治疗方案、临床案例分析。',
+    imageUrl: '',
+    videoUrl: '',
+    pptUrl: ''
+  },
+  {
+    id: 7,
+    name: '药理学',
+    teacher: '孙老师',
+    grade: '本科',
+    subject: '药学',
+    publishTime: '2026-07-07',
+    views: 200,
+    favorites: 20,
+    description: '本课程主要讲解药物作用机制和临床应用。',
+    content: '药效学、药代动力学、常见药物分类。',
+    imageUrl: '',
+    videoUrl: '',
+    pptUrl: ''
+  },
+  {
+    id: 8,
+    name: '中药学基础',
+    teacher: '周老师',
+    grade: '本科',
+    subject: '中药学',
+    publishTime: '2026-07-08',
+    views: 200,
+    favorites: 20,
+    description: '本课程主要讲解中药性能、功效与应用。',
+    content: '四气五味、归经、配伍、常用中药。',
+    imageUrl: '',
+    videoUrl: '',
+    pptUrl: ''
+  },
+  {
+    id: 9,
+    name: '基础护理学',
+    teacher: '吴老师',
+    grade: '本科',
+    subject: '护理学',
+    publishTime: '2026-07-09',
+    views: 200,
+    favorites: 20,
+    description: '本课程主要讲解护理学基础操作与护理流程。',
+    content: '生命体征测量、基础护理操作、护理评估。',
+    imageUrl: '',
+    videoUrl: '',
+    pptUrl: ''
+  }
+]
+
 onMounted(() => {
+  initAllCourses()
   loadUserCourseData()
 })
+
+const initAllCourses = () => {
+  const versionKey = 'courseDataVersion'
+  const currentVersion = localStorage.getItem(versionKey)
+
+  if (currentVersion !== 'medical-v1') {
+    courses.value = defaultCourses
+    localStorage.setItem('allCourses', JSON.stringify(courses.value))
+    localStorage.setItem(versionKey, 'medical-v1')
+    return
+  }
+
+  const saved = localStorage.getItem('allCourses')
+  courses.value = saved ? JSON.parse(saved) : defaultCourses
+
+  courses.value = courses.value.map(item => ({
+    ...item,
+    views: Number(item.views || 200),
+    favorites: Number(item.favorites || 20)
+  }))
+
+  localStorage.setItem('allCourses', JSON.stringify(courses.value))
+}
+
+const saveAllCourses = () => {
+  localStorage.setItem('allCourses', JSON.stringify(courses.value))
+}
 
 const goHome = () => {
   router.push('/')
 }
 
-// 新增：点击课程名称进入课程详情页
 const goCourseDetail = (course) => {
   localStorage.setItem('currentCourseDetail', JSON.stringify(course))
   router.push(`/course/${course.id}`)
@@ -288,7 +370,6 @@ const isCollected = (courseId) => {
   return collectedCourseIds.value.includes(courseId)
 }
 
-// 修改：点击浏览时，浏览量 +1，然后进入课程详情页
 const handleBrowse = (course) => {
   goCourseDetail(course)
 }
@@ -297,38 +378,32 @@ const handleCollect = (course) => {
   if (!checkLogin()) return
 
   const favoriteKey = getFavoriteKey()
-  const favoriteCourses = readLocalArray(favoriteKey)
+  let favoriteCourses = readLocalArray(favoriteKey)
+
+  const target = courses.value.find(item => item.id === course.id)
+  if (!target) return
+
   const index = favoriteCourses.findIndex(item => item.id === course.id)
 
   if (index === -1) {
+    target.favorites = Number(target.favorites || 20) + 1
+
     favoriteCourses.push({
-      id: course.id,
-      name: course.name,
-      teacher: course.teacher,
-      grade: course.grade,
-      subject: course.subject,
-      publishTime: course.publishTime,
-      views: course.views,
-      favorites: course.favorites,
-      description: course.description,
-      content: course.content,
+      ...target,
       collectTime: new Date().toLocaleString()
     })
 
-    course.favorites += 1
     ElMessage.success('收藏成功')
   } else {
+    target.favorites = Math.max(Number(target.favorites || 20) - 1, 20)
     favoriteCourses.splice(index, 1)
-
-    if (course.favorites > 0) {
-      course.favorites -= 1
-    }
 
     ElMessage.info('已取消收藏')
   }
 
   localStorage.setItem(favoriteKey, JSON.stringify(favoriteCourses))
   collectedCourseIds.value = favoriteCourses.map(item => item.id)
+  saveAllCourses()
 }
 
 const handleBlock = (course) => {
@@ -362,29 +437,17 @@ const sortedCourses = computed(() => {
 
   return list.sort((a, b) => {
     if (sortRules.value.favorites) {
-      const result = compareNumber(
-        a.favorites,
-        b.favorites,
-        sortRules.value.favorites
-      )
+      const result = compareNumber(a.favorites, b.favorites, sortRules.value.favorites)
       if (result !== 0) return result
     }
 
     if (sortRules.value.publish) {
-      const result = compareDate(
-        a.publishTime,
-        b.publishTime,
-        sortRules.value.publish
-      )
+      const result = compareDate(a.publishTime, b.publishTime, sortRules.value.publish)
       if (result !== 0) return result
     }
 
     if (sortRules.value.views) {
-      const result = compareNumber(
-        a.views,
-        b.views,
-        sortRules.value.views
-      )
+      const result = compareNumber(a.views, b.views, sortRules.value.views)
       if (result !== 0) return result
     }
 
@@ -413,7 +476,6 @@ const compareDate = (a, b, order) => {
   box-sizing: border-box;
 }
 
-/* 第一行：logo + 返回首页 */
 .logo-row {
   width: 100%;
   height: 86px;
@@ -448,7 +510,6 @@ const compareDate = (a, b, order) => {
   color: #ffffff;
 }
 
-/* 第二行：高一高二高三等分一整行 */
 .grade-row {
   width: 100%;
   display: grid;
@@ -473,17 +534,20 @@ const compareDate = (a, b, order) => {
   color: white;
 }
 
-/* 第三行：九个科目只占一行 */
 .subject-row {
   width: 100%;
-  display: grid;
-  grid-template-columns: repeat(9, minmax(0, 1fr));
-  gap: 24px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 22px;
   margin-top: 52px;
 }
 
 .subject-btn {
-  height: 64px;
+  width: auto;
+  min-width: 135px;
+  max-width: 260px;
+  min-height: 64px;
+  padding: 0 28px;
   border: none;
   border-radius: 12px;
   background-color: #f2f6fc;
@@ -491,6 +555,9 @@ const compareDate = (a, b, order) => {
   font-size: 18px;
   font-weight: 600;
   cursor: pointer;
+  white-space: normal;
+  line-height: 1.35;
+  word-break: keep-all;
 }
 
 .subject-btn.active {
@@ -498,7 +565,6 @@ const compareDate = (a, b, order) => {
   color: white;
 }
 
-/* 第四行：发布、浏览、收藏三者等分一整行，但按钮比年级按钮小一圈 */
 .sort-row {
   width: 100%;
   display: grid;
@@ -554,7 +620,6 @@ const compareDate = (a, b, order) => {
   color: #409eff;
 }
 
-/* 课程列表 */
 .course-list {
   margin-top: 90px;
   display: flex;
@@ -573,7 +638,6 @@ const compareDate = (a, b, order) => {
   box-sizing: border-box;
 }
 
-/* 课程名称可点击 */
 .course-name {
   font-size: 22px;
   font-weight: 600;

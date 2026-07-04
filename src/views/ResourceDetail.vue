@@ -182,28 +182,28 @@ const submitComment = () => {
   width: 75px;
   height: 75px;
   border-radius: 50%;
-  background: #8a9657;
+  background: #409eff;
 }
 
 .username {
   margin-left: 18px;
   font-size: 26px;
-  color: #6d7c4f;
+  color: #409eff;
 }
 
 .back-btn {
   width: 180px;
   height: 60px;
-  border: 2px solid #9bd4d4;
+  border: 2px solid #409eff;
   background: white;
-  color: #6d7c4f;
+  color: #0a0006a9;
   border-radius: 8px;
   font-size: 18px;
   cursor: pointer;
 }
 
 .post-box {
-  border: 2px solid #9bd4d4;
+  border: 2px solid #409eff;
   border-radius: 35px;
   min-height: 470px;
   padding: 40px 50px;
@@ -233,14 +233,14 @@ const submitComment = () => {
 }
 
 .action-btn {
-  color: #6d7c4f;
+  color: #409eff;
   font-size: 22px;
   cursor: pointer;
 }
 
 .comment-box {
   margin-top: 25px;
-  border: 2px solid #9bd4d4;
+  border: 2px solid #409eff;
   border-radius: 16px;
   padding: 20px 28px;
   box-sizing: border-box;
@@ -269,7 +269,7 @@ const submitComment = () => {
 .comment-input-area textarea {
   width: 100%;
   height: 60px;
-  border: 2px solid #9bd4d4;
+  border: 2px solid #409eff;
   border-radius: 6px;
   padding: 10px;
   resize: none;

@@ -7,8 +7,7 @@
         <el-carousel height="260px">
           <el-carousel-item v-for="item in banners" :key="item.id">
             <div class="banner-item">
-              <h2>{{ item.title }}</h2>
-              <p>{{ item.desc }}</p>
+              <img class="banner-img" :src="item.img" :alt="item.title" />
             </div>
           </el-carousel-item>
         </el-carousel>
@@ -54,7 +53,11 @@
       </div>
 
       <el-dialog v-model="publishVisible" title="发表学习资源" width="600px">
-        <el-input v-model="newPost.title" placeholder="请输入标题" class="publish-input" />
+        <el-input
+          v-model="newPost.title"
+          placeholder="请输入标题"
+          class="publish-input"
+        />
 
         <el-input
           v-model="newPost.content"
@@ -85,7 +88,11 @@
       </el-dialog>
 
       <el-dialog v-model="editDraftVisible" title="编辑草稿" width="600px">
-        <el-input v-model="currentDraft.title" placeholder="请输入标题" class="publish-input" />
+        <el-input
+          v-model="currentDraft.title"
+          placeholder="请输入标题"
+          class="publish-input"
+        />
 
         <el-input
           v-model="currentDraft.content"
@@ -107,6 +114,8 @@
 
         <div v-for="item in recycles" :key="item.id" class="list-card">
           <div class="list-title">{{ item.title }}</div>
+          <div class="list-content">{{ item.content }}</div>
+
           <div class="list-actions">
             <el-button type="primary" @click="restoreDraft(item)">恢复</el-button>
             <el-button type="danger" @click="deleteForever(item)">永久删除</el-button>
@@ -115,7 +124,9 @@
       </el-dialog>
 
       <el-dialog v-model="likedVisible" title="点赞过的帖子" width="700px">
-        <div v-if="likedPostList.length === 0" class="empty-text">暂无点赞过的帖子</div>
+        <div v-if="likedPostList.length === 0" class="empty-text">
+          暂无点赞过的帖子
+        </div>
 
         <div
           v-for="item in likedPostList"
@@ -129,7 +140,9 @@
       </el-dialog>
 
       <el-dialog v-model="commentedVisible" title="评论过的帖子" width="700px">
-        <div v-if="commentedPostList.length === 0" class="empty-text">暂无评论过的帖子</div>
+        <div v-if="commentedPostList.length === 0" class="empty-text">
+          暂无评论过的帖子
+        </div>
 
         <div
           v-for="item in commentedPostList"
@@ -154,6 +167,8 @@ import Header from '../components/Header.vue'
 const router = useRouter()
 const userId = localStorage.getItem('userId') || '12345'
 
+const ADMIN_POST_KEY = 'resourcePosts'
+
 const posts = ref([])
 const drafts = ref([])
 const recycles = ref([])
@@ -177,79 +192,217 @@ const newPost = ref({
 const banners = ref([
   {
     id: 1,
-    title: 'SmartEdu 学习社区',
-    desc: '分享、收藏、点赞、评论，让学习资源流动起来'
+    title: '开学季欢迎新同学',
+    img: '/resource-school.png'
   },
   {
     id: 2,
-    title: '高效学习资源共享',
-    desc: '查看同学和老师发布的学习经验、资料和方法'
+    title: '学习经验交流',
+    img: '/resource-experience.png'
   },
   {
     id: 3,
-    title: '学习经验交流',
-    desc: '通过讨论和反思提升自己的学习效率'
+    title: 'SmartEdu 学习社区',
+    img: '/resource-community.png'
   }
 ])
 
 const defaultPosts = [
   {
     id: 1,
-    title: '高一数学函数专题学习方法',
+    title: '心肺复苏基础知识',
     author: '张同学',
-    content: '函数学习时要重点掌握定义域、值域、单调性和图像变化，可以通过错题归类提升解题速度。',
+    content: '心肺复苏时应先判断意识和呼吸，及时呼救，并进行高质量胸外按压。',
     likes: 23,
-    comments: 8
+    comments: 8,
+    status: '已发表',
+    createTime: '2026-07-01 09:00:00'
   },
   {
     id: 2,
-    title: '英语阅读理解提分技巧',
+    title: '洗手的重要性',
     author: '李老师',
-    content: '建议每天坚持限时阅读训练，先看题干再定位原文，注意转折词和关键词。',
+    content: '规范洗手可以有效减少病原体传播，是预防感染最基础也最重要的方法之一。',
     likes: 18,
-    comments: 5
+    comments: 5,
+    status: '已发表',
+    createTime: '2026-07-01 09:10:00'
   },
   {
     id: 3,
-    title: '物理力学题型总结',
+    title: '抗生素使用原则',
     author: '王老师',
-    content: '力学题要先进行受力分析，再建立运动模型，最后选择合适公式计算。',
+    content: '抗生素主要用于细菌感染，不能随意用于普通感冒或病毒感染，使用时应遵医嘱。',
     likes: 31,
-    comments: 12
+    comments: 12,
+    status: '已发表',
+    createTime: '2026-07-01 09:20:00'
   },
   {
     id: 4,
-    title: '语文文言文阅读经验分享',
+    title: '血压测量小知识',
     author: '赵同学',
-    content: '文言文需要积累常见实词、虚词和特殊句式，平时可以整理成表格反复复习。',
+    content: '测量血压前应安静休息，袖带位置与心脏保持同一水平，避免运动后立即测量。',
     likes: 15,
-    comments: 4
+    comments: 4,
+    status: '已发表',
+    createTime: '2026-07-01 09:30:00'
   },
   {
     id: 5,
-    title: '化学方程式记忆方法',
+    title: '发热护理常识',
     author: '陈老师',
-    content: '化学方程式不要死记硬背，要理解反应原理，并结合实验现象进行记忆。',
+    content: '发热时应注意补充水分、观察体温变化，若高热持续或伴随明显不适应及时就医。',
     likes: 20,
-    comments: 6
+    comments: 6,
+    status: '已发表',
+    createTime: '2026-07-01 09:40:00'
   }
 ]
 
 onMounted(() => {
-  const savedPosts = localStorage.getItem('resourcePosts')
-  posts.value = savedPosts ? JSON.parse(savedPosts) : defaultPosts
-  localStorage.setItem('resourcePosts', JSON.stringify(posts.value))
-
+  initResourceDatabase()
+  loadPublishedPosts()
   loadDrafts()
   loadRecycles()
 })
 
+const readLocalArray = (key) => {
+  try {
+    const value = JSON.parse(localStorage.getItem(key))
+    return Array.isArray(value) ? value : []
+  } catch (error) {
+    return []
+  }
+}
+
+const normalizePost = (item, status = '已发表') => {
+  return {
+    id: item.id || Date.now(),
+    title: item.title || '未命名帖子',
+    author: item.author || userId,
+    content: item.content || '',
+    likes: Number(item.likes || 0),
+    comments: Number(item.comments || 0),
+    status: item.status || status,
+    createTime:
+      item.createTime ||
+      item.publishTime ||
+      item.deleteTime ||
+      new Date().toISOString()
+  }
+}
+
+const getResourceDatabase = () => {
+  return readLocalArray(ADMIN_POST_KEY)
+}
+
+const saveResourceDatabase = (list) => {
+  localStorage.setItem(ADMIN_POST_KEY, JSON.stringify(list))
+}
+
+const upsertPostToDatabase = async (post, status) => {
+  /*
+    后期真实数据库接口预留：
+
+    用户端发表帖子：
+    POST /api/resource/posts
+    body: { ...post, status: '已发表' }
+
+    用户端保存草稿：
+    POST /api/resource/posts
+    body: { ...post, status: '待审核' }
+
+    用户端移入回收站：
+    PUT /api/resource/posts/{id}/delete
+    body: { status: '已删除' }
+
+    当前前端阶段：
+    用 resourcePosts 模拟后端统一帖子表。
+  */
+
+  const database = getResourceDatabase()
+  const newPostData = normalizePost(post, status)
+
+  const index = database.findIndex(item => String(item.id) === String(newPostData.id))
+
+  if (index !== -1) {
+    database[index] = {
+      ...database[index],
+      ...newPostData,
+      status
+    }
+  } else {
+    database.unshift({
+      ...newPostData,
+      status
+    })
+  }
+
+  saveResourceDatabase(database)
+}
+
+const removePostFromDatabase = async (id) => {
+  /*
+    后期真实数据库接口预留：
+
+    永久删除帖子：
+    DELETE /api/resource/posts/{id}
+  */
+
+  const database = getResourceDatabase().filter(item => String(item.id) !== String(id))
+  saveResourceDatabase(database)
+}
+
+const initResourceDatabase = () => {
+  const database = getResourceDatabase()
+
+  if (database.length === 0) {
+    const initPosts = defaultPosts.map(item => normalizePost(item, '已发表'))
+    saveResourceDatabase(initPosts)
+  }
+}
+
+const loadPublishedPosts = () => {
+  posts.value = getResourceDatabase()
+    .filter(item => item.status === '已发表')
+    .sort((a, b) => {
+      const timeA = Date.parse(a.createTime)
+      const timeB = Date.parse(b.createTime)
+
+      if (!Number.isNaN(timeA) && !Number.isNaN(timeB)) {
+        return timeA - timeB
+      }
+
+      return Number(a.id) - Number(b.id)
+    })
+}
+
 const savePosts = () => {
-  localStorage.setItem('resourcePosts', JSON.stringify(posts.value))
+  posts.value.forEach(item => {
+    upsertPostToDatabase(item, '已发表')
+  })
 }
 
 const loadDrafts = () => {
-  drafts.value = JSON.parse(localStorage.getItem(`resourceDrafts_${userId}`)) || []
+  const localDrafts = readLocalArray(`resourceDrafts_${userId}`)
+
+  const databaseDrafts = getResourceDatabase().filter(item => {
+    return item.status === '待审核' && String(item.author) === String(userId)
+  })
+
+  const map = new Map()
+
+  databaseDrafts.forEach(item => {
+    map.set(String(item.id), item)
+  })
+
+  localDrafts.forEach(item => {
+    map.set(String(item.id), normalizePost(item, '待审核'))
+  })
+
+  drafts.value = Array.from(map.values())
+  saveDrafts()
 }
 
 const saveDrafts = () => {
@@ -257,7 +410,24 @@ const saveDrafts = () => {
 }
 
 const loadRecycles = () => {
-  recycles.value = JSON.parse(localStorage.getItem(`resourceRecycles_${userId}`)) || []
+  const localRecycles = readLocalArray(`resourceRecycles_${userId}`)
+
+  const databaseRecycles = getResourceDatabase().filter(item => {
+    return item.status === '已删除' && String(item.author) === String(userId)
+  })
+
+  const map = new Map()
+
+  databaseRecycles.forEach(item => {
+    map.set(String(item.id), item)
+  })
+
+  localRecycles.forEach(item => {
+    map.set(String(item.id), normalizePost(item, '已删除'))
+  })
+
+  recycles.value = Array.from(map.values())
+  saveRecycles()
 }
 
 const saveRecycles = () => {
@@ -273,22 +443,25 @@ const publishPost = () => {
   publishVisible.value = true
 }
 
-const submitPost = () => {
+const submitPost = async () => {
   if (!newPost.value.title || !newPost.value.content) {
     ElMessage.warning('标题和内容不能为空')
     return
   }
 
-  posts.value.unshift({
+  const post = {
     id: Date.now(),
     title: newPost.value.title,
     author: userId,
     content: newPost.value.content,
     likes: 0,
-    comments: 0
-  })
+    comments: 0,
+    status: '已发表',
+    createTime: new Date().toISOString()
+  }
 
-  savePosts()
+  posts.value.unshift(post)
+  await upsertPostToDatabase(post, '已发表')
 
   newPost.value = {
     title: '',
@@ -299,20 +472,27 @@ const submitPost = () => {
   ElMessage.success('发表成功')
 }
 
-const saveDraft = () => {
+const saveDraft = async () => {
   if (!newPost.value.title && !newPost.value.content) {
     ElMessage.warning('草稿内容不能为空')
     return
   }
 
-  drafts.value.unshift({
+  const draft = {
     id: Date.now(),
     title: newPost.value.title || '未命名草稿',
+    author: userId,
     content: newPost.value.content,
-    createTime: new Date().toLocaleString()
-  })
+    likes: 0,
+    comments: 0,
+    status: '待审核',
+    createTime: new Date().toISOString()
+  }
 
+  drafts.value.unshift(draft)
   saveDrafts()
+
+  await upsertPostToDatabase(draft, '待审核')
 
   newPost.value = {
     title: '',
@@ -333,37 +513,46 @@ const editDraft = (draft) => {
   editDraftVisible.value = true
 }
 
-const saveCurrentDraft = () => {
+const saveCurrentDraft = async () => {
   const index = drafts.value.findIndex(item => item.id === currentDraft.value.id)
 
   if (index !== -1) {
-    drafts.value[index] = { ...currentDraft.value }
+    drafts.value[index] = {
+      ...currentDraft.value,
+      author: currentDraft.value.author || userId,
+      status: '待审核'
+    }
+
     saveDrafts()
+    await upsertPostToDatabase(drafts.value[index], '待审核')
+
     ElMessage.success('草稿已保存')
   }
 
   editDraftVisible.value = false
 }
 
-const publishDraft = () => {
+const publishDraft = async () => {
   if (!currentDraft.value.title || !currentDraft.value.content) {
     ElMessage.warning('标题和内容不能为空')
     return
   }
 
-  posts.value.unshift({
-    id: Date.now(),
-    title: currentDraft.value.title,
-    author: userId,
-    content: currentDraft.value.content,
-    likes: 0,
-    comments: 0
-  })
+  const publishedPost = {
+    ...currentDraft.value,
+    author: currentDraft.value.author || userId,
+    status: '已发表',
+    publishTime: new Date().toISOString(),
+    createTime: currentDraft.value.createTime || new Date().toISOString()
+  }
 
-  savePosts()
+  posts.value.unshift(publishedPost)
+  await upsertPostToDatabase(publishedPost, '已发表')
 
   drafts.value = drafts.value.filter(item => item.id !== currentDraft.value.id)
   saveDrafts()
+
+  loadPublishedPosts()
 
   editDraftVisible.value = false
   draftVisible.value = false
@@ -371,16 +560,21 @@ const publishDraft = () => {
   ElMessage.success('草稿已发表')
 }
 
-const moveDraftToRecycle = () => {
+const moveDraftToRecycle = async () => {
   drafts.value = drafts.value.filter(item => item.id !== currentDraft.value.id)
   saveDrafts()
 
-  recycles.value.unshift({
+  const deletedPost = {
     ...currentDraft.value,
-    deleteTime: new Date().toLocaleString()
-  })
+    author: currentDraft.value.author || userId,
+    status: '已删除',
+    deleteTime: new Date().toISOString()
+  }
 
+  recycles.value.unshift(deletedPost)
   saveRecycles()
+
+  await upsertPostToDatabase(deletedPost, '已删除')
 
   editDraftVisible.value = false
   ElMessage.success('已移入回收站')
@@ -391,27 +585,39 @@ const openRecycleBox = () => {
   recycleVisible.value = true
 }
 
-const restoreDraft = (item) => {
-  drafts.value.unshift(item)
+const restoreDraft = async (item) => {
+  const draft = {
+    ...item,
+    author: item.author || userId,
+    status: '待审核'
+  }
+
+  drafts.value.unshift(draft)
   saveDrafts()
 
-  recycles.value = recycles.value.filter(draft => draft.id !== item.id)
+  recycles.value = recycles.value.filter(draftItem => draftItem.id !== item.id)
   saveRecycles()
+
+  await upsertPostToDatabase(draft, '待审核')
 
   ElMessage.success('已恢复到草稿箱')
 }
 
-const deleteForever = (item) => {
+const deleteForever = async (item) => {
   recycles.value = recycles.value.filter(draft => draft.id !== item.id)
   saveRecycles()
+
+  await removePostFromDatabase(item.id)
 
   ElMessage.success('已永久删除')
 }
 
 const openLikedPosts = () => {
-  const likedIds = JSON.parse(localStorage.getItem(`likedPosts_${userId}`)) || []
+  const likedIds = readLocalArray(`likedPosts_${userId}`)
 
-  likedPostList.value = posts.value.filter(item =>
+  const publishedPosts = getResourceDatabase().filter(item => item.status === '已发表')
+
+  likedPostList.value = publishedPosts.filter(item =>
     likedIds.includes(String(item.id)) || likedIds.includes(item.id)
   )
 
@@ -419,9 +625,11 @@ const openLikedPosts = () => {
 }
 
 const openCommentedPosts = () => {
-  const commentedIds = JSON.parse(localStorage.getItem(`commentedPosts_${userId}`)) || []
+  const commentedIds = readLocalArray(`commentedPosts_${userId}`)
 
-  commentedPostList.value = posts.value.filter(item =>
+  const publishedPosts = getResourceDatabase().filter(item => item.status === '已发表')
+
+  commentedPostList.value = publishedPosts.filter(item =>
     commentedIds.includes(String(item.id)) || commentedIds.includes(item.id)
   )
 
@@ -441,26 +649,22 @@ const openCommentedPosts = () => {
   border: none;
   overflow: hidden;
   margin-bottom: 35px;
+  border-radius: 0;
 }
 
 .banner-item {
+  width: 100%;
   height: 260px;
+  overflow: hidden;
   background: #eaf8ff;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
-  color: #409eff;
 }
 
-.banner-item h2 {
-  font-size: 34px;
-  margin-bottom: 18px;
-}
-
-.banner-item p {
-  font-size: 20px;
-  color: #666;
+.banner-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  display: block;
 }
 
 .post-list {
@@ -523,7 +727,7 @@ const openCommentedPosts = () => {
 .circle {
   width: 34px;
   height: 34px;
-  background: #918df0;
+  background: #409eff;
   border-radius: 50%;
   margin-bottom: 6px;
 }

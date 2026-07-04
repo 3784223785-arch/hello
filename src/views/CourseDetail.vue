@@ -9,8 +9,18 @@
     <div class="detail-card">
       <!-- 课程标题区域 -->
       <div class="course-header">
-        <h1>{{ course.name }}</h1>
-        <div class="teacher-text">{{ course.teacher }}</div>
+        <div class="course-title-box">
+          <h1>{{ course.name }}</h1>
+          <div class="teacher-text">{{ course.teacher }}</div>
+        </div>
+
+        <button
+          class="collect-detail-btn"
+          :class="{ collected: isCollected }"
+          @click="handleCollect"
+        >
+          {{ isCollected ? '已收藏' : '收藏课程' }}
+        </button>
       </div>
 
       <!-- 课程基础信息 -->
@@ -117,7 +127,7 @@
 </template>
 
 <script setup>
-import { ref, onMounted, onBeforeUnmount } from 'vue'
+import { ref, computed, onMounted, onBeforeUnmount } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
 
@@ -128,6 +138,11 @@ const goExam = () => {
 }
 
 const course = ref({})
+const collectedCourseIds = ref([])
+
+const isCollected = computed(() => {
+  return collectedCourseIds.value.includes(Number(course.value.id))
+})
 
 let sessionStartTime = 0
 let segmentStartTime = 0
@@ -142,16 +157,7 @@ const addViewAndHistory = () => {
   let allCourses = JSON.parse(localStorage.getItem('allCourses')) || []
 
   if (allCourses.length === 0) {
-    allCourses = [
-      { id: 1, name: '函数专题', teacher: '张老师', grade: '高一', subject: '数学', views: 120, favorites: 35 },
-      { id: 2, name: '集合基础', teacher: '李老师', grade: '高一', subject: '数学', views: 80, favorites: 50 },
-      { id: 3, name: '三角函数', teacher: '王老师', grade: '高一', subject: '数学', views: 200, favorites: 35 },
-      { id: 4, name: '文言文阅读', teacher: '赵老师', grade: '高一', subject: '语文', views: 96, favorites: 28 },
-      { id: 5, name: '力学基础', teacher: '刘老师', grade: '高一', subject: '物理', views: 160, favorites: 42 },
-      { id: 6, name: 'Vue3 项目实战', teacher: '李老师', grade: '高一', subject: '信息技术', views: 100, favorites: 20 },
-      { id: 7, name: 'Python 数据分析', teacher: '王老师', grade: '高二', subject: '信息技术', views: 90, favorites: 18 },
-      { id: 8, name: 'Java 基础入门', teacher: '张老师', grade: '高一', subject: '信息技术', views: 130, favorites: 22 }
-    ]
+    allCourses = courses.map(item => ({ ...item }))
   }
 
   const target = allCourses.find(item => item.id === courseId)
@@ -184,75 +190,156 @@ const addViewAndHistory = () => {
 const courses = [
   {
     id: 1,
-    name: '函数专题',
+    name: '人体解剖学',
     teacher: '张老师',
-    grade: '高一',
-    subject: '数学',
-    views: 120,
-    favorites: 35,
-    description: '本课程主要讲解高中数学函数相关知识。',
+    grade: '本科',
+    subject: '基础医学',
+    publishTime: '2026-07-01',
+    views: 200,
+    favorites: 20,
+    description: '本课程主要讲解人体结构与基础医学知识。',
+    content: '骨骼系统、肌肉系统、神经系统、循环系统等基础内容。',
     imageUrl: '',
     videoUrl: '',
     pptUrl: ''
   },
   {
     id: 2,
-    name: '集合基础',
+    name: '临床诊断学',
     teacher: '李老师',
-    grade: '高一',
-    subject: '数学',
-    views: 90,
+    grade: '本科',
+    subject: '临床医学',
+    publishTime: '2026-07-02',
+    views: 200,
     favorites: 20,
-    description: '本课程主要讲解集合的基础概念。',
+    description: '本课程主要讲解临床诊断基本流程。',
+    content: '问诊、体格检查、辅助检查、诊断思维训练。',
     imageUrl: '',
     videoUrl: '',
     pptUrl: ''
   },
   {
     id: 3,
-    name: '三角函数',
+    name: '口腔解剖生理学',
     teacher: '王老师',
-    grade: '高一',
-    subject: '数学',
+    grade: '本科',
+    subject: '口腔医学',
+    publishTime: '2026-07-03',
     views: 200,
-    favorites: 35,
-    description: '本课程主要讲解三角函数的基本概念和常见题型。',
+    favorites: 20,
+    description: '本课程主要讲解口腔医学基础知识。',
+    content: '牙体组织、口腔结构、咬合关系、口腔生理功能。',
     imageUrl: '',
     videoUrl: '',
     pptUrl: ''
   },
   {
     id: 4,
-    name: '文言文阅读',
+    name: '流行病学',
     teacher: '赵老师',
-    grade: '高一',
-    subject: '语文',
-    views: 96,
-    favorites: 28,
-    description: '本课程主要讲解高中文言文阅读方法。',
+    grade: '本科',
+    subject: '公共卫生与预防医学',
+    publishTime: '2026-07-04',
+    views: 200,
+    favorites: 20,
+    description: '本课程主要讲解疾病在人群中的分布规律和预防方法。',
+    content: '疾病监测、流行病调查、公共卫生干预。',
     imageUrl: '',
     videoUrl: '',
     pptUrl: ''
   },
   {
     id: 5,
-    name: '力学基础',
+    name: '中医基础理论',
     teacher: '刘老师',
-    grade: '高一',
-    subject: '物理',
-    views: 160,
-    favorites: 42,
-    description: '本课程主要讲解高中物理力学基础内容。',
+    grade: '本科',
+    subject: '中医学',
+    publishTime: '2026-07-05',
+    views: 200,
+    favorites: 20,
+    description: '本课程主要讲解中医学的基本理论体系。',
+    content: '阴阳五行、脏腑经络、病因病机。',
+    imageUrl: '',
+    videoUrl: '',
+    pptUrl: ''
+  },
+  {
+    id: 6,
+    name: '中西医结合导论',
+    teacher: '陈老师',
+    grade: '硕士',
+    subject: '中西医结合',
+    publishTime: '2026-07-06',
+    views: 200,
+    favorites: 20,
+    description: '本课程主要讲解中医与现代医学结合的基本思路。',
+    content: '中西医诊疗思维、综合治疗方案、临床案例分析。',
+    imageUrl: '',
+    videoUrl: '',
+    pptUrl: ''
+  },
+  {
+    id: 7,
+    name: '药理学',
+    teacher: '孙老师',
+    grade: '本科',
+    subject: '药学',
+    publishTime: '2026-07-07',
+    views: 200,
+    favorites: 20,
+    description: '本课程主要讲解药物作用机制和临床应用。',
+    content: '药效学、药代动力学、常见药物分类。',
+    imageUrl: '',
+    videoUrl: '',
+    pptUrl: ''
+  },
+  {
+    id: 8,
+    name: '中药学基础',
+    teacher: '周老师',
+    grade: '本科',
+    subject: '中药学',
+    publishTime: '2026-07-08',
+    views: 200,
+    favorites: 20,
+    description: '本课程主要讲解中药性能、功效与应用。',
+    content: '四气五味、归经、配伍、常用中药。',
+    imageUrl: '',
+    videoUrl: '',
+    pptUrl: ''
+  },
+  {
+    id: 9,
+    name: '基础护理学',
+    teacher: '吴老师',
+    grade: '本科',
+    subject: '护理学',
+    publishTime: '2026-07-09',
+    views: 200,
+    favorites: 20,
+    description: '本课程主要讲解护理学基础操作与护理流程。',
+    content: '生命体征测量、基础护理操作、护理评估。',
     imageUrl: '',
     videoUrl: '',
     pptUrl: ''
   }
 ]
 
+const initAllCourses = () => {
+  const versionKey = 'courseDataVersion'
+  const currentVersion = localStorage.getItem(versionKey)
+
+  if (currentVersion !== 'medical-v1') {
+    localStorage.setItem('allCourses', JSON.stringify(courses.map(item => ({ ...item }))))
+    localStorage.setItem(versionKey, 'medical-v1')
+  }
+}
 onMounted(() => {
+  initAllCourses()
   loadCourseDetail()
   startStudyTimer()
   addViewAndHistory()
+  loadCollectStatus()
 
   window.addEventListener('beforeunload', stopAndSaveStudyTime)
 })
@@ -267,6 +354,8 @@ const loadCourseDetail = () => {
   const id = Number(route.params.id)
 
   const mockCourse = courses.find(item => item.id === id)
+  const allCourses = readLocalArray('allCourses')
+  const storedCourse = allCourses.find(item => Number(item.id) === id)
 
   let localCourse = null
 
@@ -276,7 +365,7 @@ const loadCourseDetail = () => {
     if (saved) {
       const parsed = JSON.parse(saved)
 
-      if (parsed.id === id) {
+      if (Number(parsed.id) === id) {
         localCourse = parsed
       }
     }
@@ -284,10 +373,11 @@ const loadCourseDetail = () => {
     localCourse = null
   }
 
-  if (mockCourse || localCourse) {
+  if (mockCourse || localCourse || storedCourse) {
     course.value = {
       ...mockCourse,
-      ...localCourse
+      ...localCourse,
+      ...storedCourse
     }
   } else {
     ElMessage.error('课程不存在')
@@ -470,7 +560,7 @@ const getNextMidnightTime = (time) => {
 }
 
 const getUserId = () => {
-  return localStorage.getItem('userId') || 'guest'
+  return localStorage.getItem('userId') || '12345'
 }
 
 const readLocalObject = (key) => {
@@ -480,6 +570,101 @@ const readLocalObject = (key) => {
   } catch (error) {
     return {}
   }
+}
+
+const readLocalArray = (key) => {
+  try {
+    const saved = localStorage.getItem(key)
+    return saved ? JSON.parse(saved) : []
+  } catch (error) {
+    return []
+  }
+}
+
+const isLogin = () => {
+  return localStorage.getItem('isLogin') === 'true'
+}
+
+const checkLogin = () => {
+  if (!isLogin()) {
+    ElMessage.warning('请先登录')
+    router.push('/login')
+    return false
+  }
+
+  return true
+}
+
+const getFavoriteKey = () => {
+  return `favoriteCourses_${getUserId()}`
+}
+
+const loadCollectStatus = () => {
+  const favoriteCourses = readLocalArray(getFavoriteKey())
+  collectedCourseIds.value = favoriteCourses.map(item => Number(item.id))
+}
+
+const handleCollect = () => {
+  if (!checkLogin()) return
+  if (!course.value || !course.value.id) return
+
+  const courseId = Number(course.value.id)
+  const favoriteKey = getFavoriteKey()
+  let favoriteCourses = readLocalArray(favoriteKey)
+  let allCourses = readLocalArray('allCourses')
+
+  if (allCourses.length === 0) {
+    allCourses = courses.map(item => ({ ...item }))
+  }
+
+  const allCourseIndex = allCourses.findIndex(item => Number(item.id) === courseId)
+  const favoriteIndex = favoriteCourses.findIndex(item => Number(item.id) === courseId)
+
+  let targetCourse = allCourseIndex !== -1
+    ? allCourses[allCourseIndex]
+    : { ...course.value }
+
+  if (favoriteIndex === -1) {
+    targetCourse.favorites = Number(targetCourse.favorites || 20) + 1
+
+    course.value = {
+      ...course.value,
+      ...targetCourse
+    }
+
+    favoriteCourses.push({
+      ...course.value,
+      collectTime: new Date().toLocaleString()
+    })
+
+    ElMessage.success('收藏成功')
+  } else {
+    targetCourse.favorites = Math.max(Number(targetCourse.favorites || 20) - 1, 20)
+
+    course.value = {
+      ...course.value,
+      ...targetCourse
+    }
+
+    favoriteCourses.splice(favoriteIndex, 1)
+
+    ElMessage.info('已取消收藏')
+  }
+
+  if (allCourseIndex !== -1) {
+    allCourses[allCourseIndex] = {
+      ...allCourses[allCourseIndex],
+      ...course.value
+    }
+  } else {
+    allCourses.push({ ...course.value })
+  }
+
+  localStorage.setItem('allCourses', JSON.stringify(allCourses))
+  localStorage.setItem(favoriteKey, JSON.stringify(favoriteCourses))
+  localStorage.setItem('currentCourseDetail', JSON.stringify(course.value))
+
+  collectedCourseIds.value = favoriteCourses.map(item => Number(item.id))
 }
 
 // 打开 PPT 课件
@@ -555,9 +740,18 @@ const goCourseCenter = () => {
   box-sizing: border-box;
 }
 
-/* 课程名 + 教师 */
+/* 课程名 + 教师 + 收藏按钮 */
 .course-header {
   margin-bottom: 28px;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 24px;
+}
+
+.course-title-box {
+  flex: 1;
+  min-width: 0;
 }
 
 .course-header h1 {
@@ -571,6 +765,26 @@ const goCourseCenter = () => {
   margin-top: 12px;
   font-size: 22px;
   color: #888;
+}
+
+.collect-detail-btn {
+  min-width: 132px;
+  height: 46px;
+  border: none;
+  border-radius: 10px;
+  background-color: #409eff;
+  color: #ffffff;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.collect-detail-btn:hover {
+  background-color: #337ecc;
+}
+
+.collect-detail-btn.collected {
+  background-color: #337ecc;
 }
 
 /* 基础信息 */

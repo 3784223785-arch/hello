@@ -200,11 +200,23 @@ const goDetail = (course) => {
 }
 
 .suggest-item,
-.record-item,
 .result-item {
   height: 46px;
-  background: #409eff;
-  color: white;
+  background: #bfdfff;
+  color: rgba(8, 0, 0, 0.662);
+  border-radius: 10px;
+  padding: 0 20px;
+  display: flex;
+  align-items: center;
+  margin-bottom: 12px;
+  cursor: pointer;
+}
+
+.record-item {
+  height: 46px;
+  background: white;
+  color: rgba(8, 0, 0, 0.662);
+  border: 1px solid #d8ecff;
   border-radius: 10px;
   padding: 0 20px;
   display: flex;
@@ -223,8 +235,8 @@ const goDetail = (course) => {
 .recommend-item {
   width: 260px;
   height: 90px;
-  background: #409eff;
-  color: white;
+  background: #bfdfff;
+  color: rgba(8, 0, 0, 0.662);
   border-radius: 12px;
   display: flex;
   justify-content: center;
@@ -240,7 +252,7 @@ const goDetail = (course) => {
 
 .clear-btn {
   background: #409eff;
-  color: white;
+  color: rgb(241, 239, 239);
   border: none;
   border-radius: 8px;
   padding: 8px 18px;
